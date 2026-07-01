@@ -1,0 +1,28 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: caas-synthetics-certificate
+  namespace: caas-synthetics
+  labels:
+    app.kubernetes.io/name: caas-synthetics-certificate
+    app.kubernetes.io/version: "1.1.0"
+spec:
+  secretName: caas-synthetics-tls-secret    # must match Gateway tls.certificateRefs.name
+  duration: 2160h                           # 90 days — certificate lifetime
+  renewBefore: 360h                         # 15 days before expiry — auto renewal window
+  commonName: dev-compute-synthetics.caas.intel.com
+  isCA: false                               
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS1
+    size: 3072                              # RSA 3072 — stronger than 2048, approved by Intel PKI
+    rotationPolicy: Always                  # generate new private key on every renewal
+  usages:
+    - server auth                           # cert can be used to authenticate a server (TLS)
+    - client auth                           # cert can be used for mTLS client authentication
+  dnsNames:
+    - dev-compute-synthetics.caas.intel.com # must match your actual hostname
+  issuerRef:
+    name: acme-issuer
+    kind: ClusterIssuer             
+    group: cert-manager.io

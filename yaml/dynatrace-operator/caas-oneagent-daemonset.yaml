@@ -1,0 +1,200 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  labels:
+    app.kubernetes.io/component: cloudnativefullstack
+    app.kubernetes.io/created-by: caas-amr-compute-cluster-19635
+    app.kubernetes.io/managed-by: dynatrace-operator
+    app.kubernetes.io/name: oneagent
+    app.kubernetes.io/version: 1.335.58.20260423-145051
+  name: caas-amr-compute-cluster-19635-oneagent
+  namespace: dynatrace
+  ownerReferences:
+  - apiVersion: dynatrace.com/v1beta1
+    blockOwnerDeletion: true
+    controller: true
+    kind: DynaKube
+    name: caas-amr-compute-cluster-19635
+spec:
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/created-by: caas-amr-compute-cluster-19635
+      app.kubernetes.io/managed-by: dynatrace-operator
+      app.kubernetes.io/name: oneagent
+  template:
+    metadata:
+      annotations:
+        container.apparmor.security.beta.kubernetes.io/dynatrace-oneagent: unconfined
+        dynatrace.com/inject: "false"
+      creationTimestamp: null
+      labels:
+        app.kubernetes.io/component: cloudnativefullstack
+        app.kubernetes.io/created-by: caas-amr-compute-cluster-19635
+        app.kubernetes.io/managed-by: dynatrace-operator
+        app.kubernetes.io/name: oneagent
+        app.kubernetes.io/version: 1.335.58.20260423-145051
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/arch
+                operator: In
+                values:
+                - amd64
+                - arm64
+                - ppc64le
+              - key: kubernetes.io/os
+                operator: In
+                values:
+                - linux
+      containers:
+      - args:
+        - --set-host-group=19635_prod
+        - --set-host-property=OperatorVersion=$(DT_OPERATOR_VERSION)
+        - --set-network-zone=intel.amr.sc.amr-compute-cluster.0
+        - --set-proxy=$(https_proxy)
+        - --set-server={$(DT_SERVER)}
+        - --set-tenant=$(DT_TENANT)
+        - --set-host-id-source=k8s-node-name
+        env:
+        - name: DT_DEPLOYMENT_METADATA
+          valueFrom:
+            configMapKeyRef:
+              key: oneagent
+              name: caas-amr-compute-cluster-19635-deployment-metadata
+              optional: false
+        - name: DT_K8S_CLUSTER_ID
+          value: 10a6a4b6-1ff7-11e9-bf3a-e4115b9ae074
+        - name: DT_K8S_NODE_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: spec.nodeName
+        - name: DT_OPERATOR_VERSION
+          valueFrom:
+            configMapKeyRef:
+              key: operator
+              name: caas-amr-compute-cluster-19635-deployment-metadata
+              optional: false
+        - name: DT_SERVER
+          valueFrom:
+            configMapKeyRef:
+              key: communication-endpoints
+              name: caas-amr-compute-cluster-19635-oneagent-connection-info
+              optional: false
+        - name: DT_TENANT
+          valueFrom:
+            configMapKeyRef:
+              key: tenant-uuid
+              name: caas-amr-compute-cluster-19635-oneagent-connection-info
+              optional: false
+        - name: ONEAGENT_DISABLE_CONTAINER_INJECTION
+          value: "true"
+        - name: ONEAGENT_READ_ONLY_MODE
+          value: "true"
+        - name: https_proxy
+          value: http://proxy-dmz.intel.com:912
+        image: wza14988.live.dynatrace.com/linux/oneagent:latest
+        imagePullPolicy: Always
+        livenessProbe:
+          exec:
+            command:
+            - /usr/bin/watchdog-healthcheck64
+          failureThreshold: 3
+          initialDelaySeconds: 1200
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 30
+        name: dynatrace-oneagent
+        readinessProbe:
+          exec:
+            command:
+            - /usr/bin/watchdog-healthcheck64
+          failureThreshold: 3
+          initialDelaySeconds: 90
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 30
+        resources:
+          limits:
+            cpu: 300m
+            memory: 1536Mi
+          requests:
+            cpu: 100m
+            memory: 512Mi
+        securityContext:
+          capabilities:
+            add:
+            - CHOWN
+            - DAC_OVERRIDE
+            - DAC_READ_SEARCH
+            - FOWNER
+            - FSETID
+            - KILL
+            - NET_ADMIN
+            - NET_RAW
+            - SETFCAP
+            - SETGID
+            - SETUID
+            - SYS_ADMIN
+            - SYS_CHROOT
+            - SYS_PTRACE
+            - SYS_RESOURCE
+            drop:
+            - ALL
+          runAsGroup: 1000
+          runAsNonRoot: true
+          runAsUser: 1000
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /var/lib/dynatrace/secrets/tokens/tenant-token
+          name: connection-info-secret
+          readOnly: true
+          subPath: tenant-token
+        - mountPath: /mnt/root
+          name: host-root
+          readOnly: true
+        - mountPath: /mnt/volume_storage_mount
+          name: osagent-storage
+      dnsPolicy: ClusterFirstWithHostNet
+      hostNetwork: true
+      hostPID: true
+      imagePullSecrets:
+      - name: caas-amr-compute-cluster-19635-pull-secret
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      serviceAccount: dynatrace-dynakube-oneagent
+      serviceAccountName: dynatrace-dynakube-oneagent
+      terminationGracePeriodSeconds: 80
+      tolerations:
+      - effect: NoSchedule
+        key: node-role.kubernetes.io/master
+        operator: Exists
+      - effect: NoSchedule
+        key: node-role.kubernetes.io/control-plane
+        operator: Exists
+      volumes:
+      - hostPath:
+          path: /
+          type: ""
+        name: host-root
+      - name: connection-info-secret
+        secret:
+          defaultMode: 420
+          secretName: caas-amr-compute-cluster-19635-oneagent-tenant-secret
+      - csi:
+          driver: csi.oneagent.dynatrace.com
+          volumeAttributes:
+            dynakube: caas-amr-compute-cluster-19635
+            mode: host
+        name: osagent-storage
+  updateStrategy:
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+    type: RollingUpdate

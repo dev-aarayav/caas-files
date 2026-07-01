@@ -1,0 +1,16 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: caas-synthetics-acme-issuer
+  namespace: caas-synthetics
+spec:
+  acme:
+    email: caas-team@intel.com
+    server: https://acme.enterprise.sectigo.com
+    externalAccountBinding:
+      keyID: 7ed0ff71080162be83ef00fd1bf6081d
+      keySecretRef:
+        name: caas-synthetics-hmac-secret
+        key: secret
+    privateKeySecretRef:
+      name: caas-synthetics-issuer-key

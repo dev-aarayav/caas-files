@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: caas-synthetics-service
+  namespace: caas-synthetics
+  labels:
+    app.kubernetes.io/name: caas-synthetics-service
+    app.kubernetes.io/version: "1.1.0"
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: caas-synthetics-deploy
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: http

@@ -1,0 +1,123 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: api-suite-app-development-api-suite-dev-catalyst-intel-com
+  namespace: catalyst
+spec:
+  hostnames:
+  - api-suite-dev.catalyst.intel.com
+  parentRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: catalyst-gateway
+    namespace: catalyst
+    sectionName: api-suite-dev-catalyst-intel-com-https
+  rules:
+  - backendRefs:
+    - group: traefik.io
+      kind: TraefikService
+      name: api-suite-catalyst-development-service-sticky
+      port: 1337
+      weight: 1
+    matches:
+    - path:
+        type: PathPrefix
+        value: /catalyst
+    timeouts:
+      request: 300s
+  - backendRefs:
+    - group: traefik.io
+      kind: TraefikService
+      name: api-suite-evaluation-development-service-sticky
+      port: 1337
+      weight: 1
+    matches:
+    - path:
+        type: PathPrefix
+        value: /evaluation
+    timeouts:
+      request: 300s
+  - backendRefs:
+    - group: traefik.io
+      kind: TraefikService
+      name: api-suite-asset-traceability-development-service-sticky
+      port: 1337
+      weight: 1
+    matches:
+    - path:
+        type: PathPrefix
+        value: /asset-traceability
+    timeouts:
+      request: 300s
+  - backendRefs:
+    - group: traefik.io
+      kind: TraefikService
+      name: api-suite-hsdes-article-ask-development-service-sticky
+      port: 1337
+      weight: 1
+    matches:
+    - path:
+        type: PathPrefix
+        value: /hsdes-article-ask
+    timeouts:
+      request: 300s
+  - backendRefs:
+    - group: traefik.io
+      kind: TraefikService
+      name: api-suite-ccg-report-generator-development-service-sticky
+      port: 1337
+      weight: 1
+    matches:
+    - path:
+        type: PathPrefix
+        value: /ccg-report-generator
+    timeouts:
+      request: 300s
+  - backendRefs:
+    - group: traefik.io
+      kind: TraefikService
+      name: api-suite-ecg-development-service-sticky
+      port: 1337
+      weight: 1
+    matches:
+    - path:
+        type: PathPrefix
+        value: /ecg
+    timeouts:
+      request: 300s
+  - backendRefs:
+    - group: traefik.io
+      kind: TraefikService
+      name: api-suite-ccg-jira-report-generator-development-service-sticky
+      port: 1337
+      weight: 1
+    matches:
+    - path:
+        type: PathPrefix
+        value: /ccg-jira-report-generator
+    timeouts:
+      request: 300s
+  - backendRefs:
+    - group: traefik.io
+      kind: TraefikService
+      name: api-suite-hsdes-push-development-service-sticky
+      port: 1337
+      weight: 1
+    matches:
+    - path:
+        type: PathPrefix
+        value: /hsdes-push
+    timeouts:
+      request: 300s
+  - backendRefs:
+    - group: traefik.io
+      kind: TraefikService
+      name: api-suite-risk-analyzer-development-service-sticky
+      port: 1337
+      weight: 1
+    matches:
+    - path:
+        type: PathPrefix
+        value: /risk-analyzer
+    timeouts:
+      request: 300s

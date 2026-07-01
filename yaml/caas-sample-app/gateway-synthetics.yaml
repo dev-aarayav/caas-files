@@ -1,0 +1,30 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: caas-synthetics-gateway
+  namespace: caas-synthetics
+  labels:
+    app.kubernetes.io/name: caas-synthetics-gateway
+    app.kubernetes.io/version: "1.1.0"
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 9080
+      hostname: dev-compute-synthetics.caas.intel.com    # required by Kyverno policy
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https
+      protocol: HTTPS
+      port: 9443
+      hostname: dev-compute-synthetics.caas.intel.com    # required by Kyverno policy
+      allowedRoutes:
+        namespaces:
+          from: Same
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: caas-synthetics-tls-secret
+            namespace: caas-synthetics

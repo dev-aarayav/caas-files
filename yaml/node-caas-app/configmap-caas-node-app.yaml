@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: caas-synthetics-configmap
+  namespace: caas-synthetics
+data:
+  CLUSTER_NAME: "GAR-RKE2-COMPUTE-CLUSTER" # key: value

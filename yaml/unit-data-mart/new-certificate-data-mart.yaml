@@ -1,0 +1,25 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: unit-data-mart-api-prod-caas-cert
+  namespace: unit-data-mart
+spec:
+  secretName: unit-data-mart-api-prod-caas-certificate-tls
+  duration: 2160h
+  renewBefore: 360h
+  commonName: udm-service-prod.app.intel.com
+  isCA: false
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS1
+    size: 3072
+    rotationPolicy: Always
+  usages:
+    - server auth
+    - client auth
+  dnsNames:
+    - udm-service-prod.app.intel.com
+  issuerRef:
+    name: unit-data-mart-api-prod-acme-issuer
+    kind: Issuer
+    group: cert-manager.io

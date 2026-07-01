@@ -1,0 +1,53 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"gateway.networking.k8s.io/v1","kind":"HTTPRoute","metadata":{"annotations":{},"name":"api-suite-app-production-http-redirect","namespace":"catalyst"},"spec":{"hostnames":["api-suite.catalyst.intel.com"],"parentRefs":[{"group":"gateway.networking.k8s.io","kind":"Gateway","name":"catalyst-gateway","namespace":"catalyst","sectionName":"api-suite-catalyst-intel-com-http"}],"rules":[{"filters":[{"requestRedirect":{"scheme":"https","statusCode":301},"type":"RequestRedirect"}],"matches":[{"path":{"type":"PathPrefix","value":"/"}}]}]}}
+  creationTimestamp: "2026-05-20T18:33:57Z"
+  generation: 1
+  name: api-suite-app-production-http-redirect
+  namespace: catalyst
+  resourceVersion: "4397771004"
+  uid: aa8245e0-44d9-4aec-829a-0051df17c077
+spec:
+  hostnames:
+  - api-suite.catalyst.intel.com
+  parentRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: catalyst-gateway
+    namespace: catalyst
+    sectionName: api-suite-catalyst-intel-com-http
+  rules:
+  - filters:
+    - requestRedirect:
+        scheme: https
+        statusCode: 301
+      type: RequestRedirect
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+status:
+  parents:
+  - conditions:
+    - lastTransitionTime: "2026-05-27T22:10:17Z"
+      message: ""
+      observedGeneration: 1
+      reason: Accepted
+      status: "True"
+      type: Accepted
+    - lastTransitionTime: "2026-05-27T22:10:17Z"
+      message: ""
+      observedGeneration: 1
+      reason: ResolvedRefs
+      status: "True"
+      type: ResolvedRefs
+    controllerName: traefik.io/gateway-controller
+    parentRef:
+      group: gateway.networking.k8s.io
+      kind: Gateway
+      name: catalyst-gateway
+      namespace: catalyst
+      sectionName: api-suite-catalyst-intel-com-http

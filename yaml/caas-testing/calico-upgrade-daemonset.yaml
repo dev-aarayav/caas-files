@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: windows-calico-test
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: windns-test
+  namespace: windows-calico-test
+  labels:
+    k8s-app: windns-test
+spec:
+  selector:
+    matchLabels:
+      name: windns-test
+  template:
+    metadata:
+      labels:
+        name: windns-test
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/os
+                operator: In
+                values:
+                - windows
+      containers:
+      - image: amr-registry.caas.intel.com/owr/win-stresscpu:0.2
+        imagePullPolicy: IfNotPresent
+        command: ["cmd"]
+        name: teststress
+        stdin: true
+        tty: true
+

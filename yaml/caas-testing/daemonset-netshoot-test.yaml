@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: daemon-test
+  namespace: default
+  labels:
+    app: daemon-test
+spec:
+  selector:
+    matchLabels:
+      app: daemon-test
+  template:
+    metadata:
+      labels:
+        app: daemon-test
+    spec:
+      tolerations:
+      - effect: NoSchedule
+        operator: Exists
+      - key: CriticalAddonsOnly
+        operator: Exists
+      - effect: NoExecute
+        operator: Exists
+      - effect: NoSchedule
+        key: node-role.kubernetes.io/controlplane
+        operator: Exists
+      - effect: NoExecute
+        key: node-role.kubernetes.io/etcd
+        operator: Exists
+      containers:
+      - name: test
+        image: amr-registry.caas.intel.com/caas/nicolaka/netshoot:latest
+        command: ['sh', '-c', 'sleep 3600']
+        resources:
+          requests:
+            cpu: 100m
+            memory: 200Mi
+

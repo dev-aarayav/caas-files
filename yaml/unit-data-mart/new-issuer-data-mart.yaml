@@ -1,0 +1,16 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: unit-data-mart-api-prod-acme-issuer
+  namespace: unit-data-mart
+spec:
+  acme:
+    email: adrian.yung.kian.khor@intel.com
+    server: https://acme.enterprise.sectigo.com
+    externalAccountBinding:
+      keyID: d0f6901e6609147ff53c9a60ea58eab7
+      keySecretRef:
+        name: unit-data-mart-api-prod-acme
+        key: secret
+    privateKeySecretRef:
+      name: unit-data-mart-api-prod-caas-certificate-tls

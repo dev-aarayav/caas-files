@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: caas-synthetics-deploy
+  namespace: caas-synthetics
+  labels:
+    app: caas-synthetics-deploy
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: caas-synthetics-deploy
+  template:
+    metadata:
+      labels:
+        app: caas-synthetics-deploy
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: caas-web-ui
+          image: gar-registry.caas.intel.com/caas/node:v2.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          env:
+            - name: CLUSTER_NAME # env var
+              valueFrom:
+                configMapKeyRef:
+                  name: caas-synthetics-configmap # ConfigMap name
+                  key: CLUSTER_NAME # Key inside the ConfigMap
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"

@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: net-test
+  namespace: octopus-testing-tag
+  labels:
+    app: net-test
+spec:
+  replicas: 1 
+  selector:
+    matchLabels:
+      app: net-test
+  template:
+    metadata:
+      labels:
+        app: net-test
+    spec:
+      containers:
+      - name: netshoot
+        image: amr-registry.caas.intel.com/cache/nicolaka/netshoot:latest
+        command: [ "sleep", "3600" ]
+        imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "100Mi"
+          limits:
+            cpu: "200m"
+            memory: "200Mi"

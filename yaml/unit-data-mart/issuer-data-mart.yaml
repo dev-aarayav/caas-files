@@ -1,0 +1,41 @@
+apiVersion: v1
+items:
+- apiVersion: cert-manager.io/v1
+  kind: Issuer
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"cert-manager.io/v1","kind":"Issuer","metadata":{"annotations":{},"name":"unit-data-mart-api-prod-acme-issuer","namespace":"unit-data-mart"},"spec":{"acme":{"email":"adrian.yung.kian.khor@intel.com","externalAccountBinding":{"keyID":"d0f6901e6609147ff53c9a60ea58eab7","keySecretRef":{"key":"secret","name":"unit-data-mart-api-prod-acme"}},"privateKeySecretRef":{"name":"unit-data-mart-api-prod-caas-certificate-tls"},"server":"https://acme.enterprise.sectigo.com"}}}
+    creationTimestamp: "2025-10-26T13:25:05Z"
+    generation: 1
+    name: unit-data-mart-api-prod-acme-issuer
+    namespace: unit-data-mart
+    resourceVersion: "3192999590"
+    uid: e52a7b28-b1e1-4e1a-9e58-f5875a7e328b
+  spec:
+    acme:
+      email: adrian.yung.kian.khor@intel.com
+      externalAccountBinding:
+        keyID: d0f6901e6609147ff53c9a60ea58eab7
+        keySecretRef:
+          key: secret
+          name: unit-data-mart-api-prod-acme
+      preferredChain: ""
+      privateKeySecretRef:
+        name: unit-data-mart-api-prod-caas-certificate-tls
+      server: https://acme.enterprise.sectigo.com
+  status:
+    acme:
+      lastRegisteredEmail: adrian.yung.kian.khor@intel.com
+      uri: https://acme.enterprise.sectigo.com/account/188df57e9976b4bbbf0fc30100000000
+    conditions:
+    - lastTransitionTime: "2025-10-26T13:25:06Z"
+      message: The ACME account was registered with the ACME server
+      observedGeneration: 1
+      reason: ACMEAccountRegistered
+      status: "True"
+      type: Ready
+kind: List
+metadata:
+  resourceVersion: ""
+  selfLink: ""

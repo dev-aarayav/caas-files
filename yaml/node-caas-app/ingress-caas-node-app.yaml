@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: caas-synthetics-ingress
+  namespace: caas-synthetics
+spec:
+  tls:
+  - hosts:
+    - gar-rke2-compute-synthetics.caas.intel.com
+    secretName: caas-synthetics-tls-secret
+  rules:
+  - host: gar-rke2-compute-synthetics.caas.intel.com
+
+    http:
+      paths:
+      - pathType: Prefix
+        path: /
+        backend:
+          service:
+            name: caas-synthetics-service
+            port:
+              number: 80

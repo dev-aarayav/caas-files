@@ -1,0 +1,25 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: caas-synthetics-certificate
+  namespace: caas-synthetics
+spec:
+  secretName: caas-synthetics-tls-secret
+  duration: 2160h
+  renewBefore: 360h
+  commonName: gar-rke2-compute-synthetics.caas.intel.com
+  isCA: false
+  privateKey:
+    algorithm: RSA
+    encoding: PKCS1
+    size: 3072
+    rotationPolicy: Always
+  usages:
+    - server auth
+    - client auth
+  dnsNames:
+    - gar-rke2-compute-synthetics.caas.intel.com
+  issuerRef:
+    name: acme-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io

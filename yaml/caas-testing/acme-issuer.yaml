@@ -1,0 +1,17 @@
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+ name: acme-issuer
+ namespace: kube-system
+spec:
+ acme:
+   email: acme-25663@intel.com
+   server: https://acme.enterprise.sectigo.com
+   externalAccountBinding:
+     keyID: a32815f80b74631f62feee17e4ccde20
+     keySecretRef:
+       name: acme-hmac-key
+       key: secret
+   privateKeySecretRef:
+     # Secret resource that will be used to store the account's private key.
+     name: acme-private-key

@@ -1,0 +1,49 @@
+apiVersion: v1
+items:
+- apiVersion: cert-manager.io/v1
+  kind: Certificate
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"cert-manager.io/v1","kind":"Certificate","metadata":{"annotations":{},"name":"unit-data-mart-api-prod-caas-cert","namespace":"unit-data-mart"},"spec":{"commonName":"udm-service-prod.app.intel.com","dnsNames":["udm-service-prod.app.intel.com"],"duration":"2160h","isCA":false,"issuerRef":{"group":"cert-manager.io","kind":"Issuer","name":"unit-data-mart-api-prod-acme-issuer"},"privateKey":{"algorithm":"RSA","encoding":"PKCS1","rotationPolicy":"Always","size":3072},"renewBefore":"360h","secretName":"unit-data-mart-api-prod-caas-certificate-tls","usages":["server auth","client auth"]}}
+    creationTimestamp: "2026-01-25T11:23:13Z"
+    generation: 1
+    name: unit-data-mart-api-prod-caas-cert
+    namespace: unit-data-mart
+    resourceVersion: "3193002511"
+    uid: 34bbc04f-706f-4cd6-9088-c7221ed36c9d
+  spec:
+    commonName: udm-service-prod.app.intel.com
+    dnsNames:
+    - udm-service-prod.app.intel.com
+    duration: 2160h0m0s
+    issuerRef:
+      group: cert-manager.io
+      kind: Issuer
+      name: unit-data-mart-api-prod-acme-issuer
+    privateKey:
+      algorithm: RSA
+      encoding: PKCS1
+      rotationPolicy: Always
+      size: 3072
+    renewBefore: 360h0m0s
+    secretName: unit-data-mart-api-prod-caas-certificate-tls
+    usages:
+    - server auth
+    - client auth
+  status:
+    conditions:
+    - lastTransitionTime: "2026-01-25T11:23:25Z"
+      message: Certificate is up to date and has not expired
+      observedGeneration: 1
+      reason: Ready
+      status: "True"
+      type: Ready
+    notAfter: "2026-04-25T11:23:30Z"
+    notBefore: "2026-01-25T11:23:30Z"
+    renewalTime: "2026-04-10T11:23:30Z"
+    revision: 2
+kind: List
+metadata:
+  resourceVersion: ""
+  selfLink: ""

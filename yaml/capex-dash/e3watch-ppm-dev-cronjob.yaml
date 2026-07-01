@@ -1,0 +1,129 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  annotations:
+    field.cattle.io/description: production environment for F24 e3watch
+  creationTimestamp: "2025-04-28T13:58:22Z"
+  generation: 18
+  name: e3watch-prod
+  namespace: fmsc-ma-ic-ger
+  resourceVersion: "1125424932"
+  uid: ff2e9f21-c93d-4328-b8ed-2d201674704e
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    metadata:
+      creationTimestamp: null
+      namespace: fmsc-ma-ic-ger
+    spec:
+      template:
+        metadata:
+          creationTimestamp: null
+        spec:
+          affinity: {}
+          containers:
+          - env:
+            - name: KRB5_USER
+              valueFrom:
+                secretKeyRef:
+                  key: KRB5_USER
+                  name: e3watch-secrets
+                  optional: false
+            - name: KRB5_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: KRB5_PASSWORD
+                  name: e3watch-secrets
+                  optional: false
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  key: DB_NAME
+                  name: e3watch-secrets
+                  optional: false
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: DB_PASSWORD
+                  name: e3watch-secrets
+                  optional: false
+            - name: DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  key: DB_PORT
+                  name: e3watch-secrets
+                  optional: false
+            - name: DB_SERVER
+              valueFrom:
+                secretKeyRef:
+                  key: DB_SERVER
+                  name: e3watch-secrets
+                  optional: false
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  key: DB_USER
+                  name: e3watch-secrets
+                  optional: false
+            - name: XEUS_DB
+              value: F24_PROD_XEUS
+            - name: USAGE_TRACKING_ENDPOINT
+              value: https://usage.fmscma.intel.com/api
+            - name: USAGE_TRACKING_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: USAGE_TRACKING_API_KEY
+                  name: e3watch-secrets
+                  optional: false
+            - name: RUN_MODE
+              value: PROD
+            - name: NAS_DRIVE
+              value: /mnt/netapp-storage
+            - name: REAL_NETAPP
+              value: \\f24p-svm-fab.f24prod.mfg.intel.com\e3watch\prod\
+            - name: DYNAMIC_SENSITIVITY
+              value: "ON"
+            envFrom:
+            - secretRef:
+                name: usage-database
+                optional: false
+            image: ger-is-registry.caas.intel.com/msoa-irl-registry/e3watchprod:latest
+            imagePullPolicy: Always
+            name: e3watch-prod
+            resources: {}
+            terminationMessagePath: /dev/termination-log
+            terminationMessagePolicy: File
+            volumeMounts:
+            - mountPath: /mnt/netapp-storage
+              name: netapp-storage
+          dnsPolicy: ClusterFirst
+          imagePullSecrets:
+          - name: robot-ger-is-registry.caas.intel.com
+          restartPolicy: Never
+          schedulerName: default-scheduler
+          securityContext: {}
+          terminationGracePeriodSeconds: 30
+          volumes:
+          - flexVolume:
+              driver: fstab/cifs
+              fsType: cifs
+              options:
+                mountOptions: dir_mode=0755,file_mode=0644,noperm,domain=amr
+                networkPath: //f24p-svm-fab.f24prod.mfg.intel.com/e3watch/prod
+              secretRef:
+                name: e3watch-sys
+            name: netapp-storage
+  schedule: 50 * * * *
+  successfulJobsHistoryLimit: 3
+  suspend: false
+status:
+  active:
+  - apiVersion: batch/v1
+    kind: Job
+    name: e3watch-prod-29493710
+    namespace: fmsc-ma-ic-ger
+    resourceVersion: "1125424920"
+    uid: 2ad4130b-c938-466f-ae2f-415b716d7b39
+  lastScheduleTime: "2026-01-28T17:50:00Z"
+  lastSuccessfulTime: "2026-01-28T17:12:17Z"

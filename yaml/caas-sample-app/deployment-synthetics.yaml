@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: caas-synthetics-deploy
+  namespace: caas-synthetics
+  labels: # Deployment labels
+    app.kubernetes.io/name: caas-synthetics-deploy
+    app.kubernetes.io/version: "1.1.0"
+spec: # Deployment spec
+  replicas: 2 # ReplicaSet
+  minReadySeconds: 10  # pod stable time before available
+  revisionHistoryLimit: 5  # keep last 5 ReplicaSets for rollback     
+  progressDeadlineSeconds: 120  # fail the rollout if not complete in 2 min
+  selector:
+    matchLabels: # must match template.metadata.labels exactly
+      app.kubernetes.io/name: caas-synthetics-deploy
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1 # spin up 1 extra pod before killing old ones
+      maxUnavailable: 0  # never have fewer than `replicas` pods available
+  template:
+    metadata:
+      labels: # Pod labels
+        app.kubernetes.io/name: caas-synthetics-deploy
+        app.kubernetes.io/version: "1.1.0"
+    spec: # Pod spec
+      imagePullSecrets:
+        - name: harbor-registry-secret
+      affinity:
+        podAntiAffinity: # Spread replicas across nodes
+          preferredDuringSchedulingIgnoredDuringExecution: # soft rule
+            - weight: 100 # type of preference (1-100)
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: caas-synthetics-deploy
+                topologyKey: kubernetes.io/hostname
+      securityContext: # ── Pod-level security context
+        runAsNonRoot: true # K8s refuses to start container if image run as UID 0 (root)
+        runAsUser: 1000 # → matches the UID of appuser created in the Dockerfile
+        runAsGroup: 1000 # → matches the UID of appgroup created in the Dockerfile
+        fsGroup: 1000 # → any mounted volumes will be owned by GID 1000, so appuser can read/write them without root
+      terminationGracePeriodSeconds: 30 # wait for app to shut down cleanly
+      containers:
+        - name: caas-sample-api
+          image: registry-dev.caas.intel.com/caas-synthetics/caas-sample-app:v1.1.0
+          imagePullPolicy: Always # checks always from registry, even if image is cached on node
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          env: # ── Environment from ConfigMap
+            - name: CLUSTER_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: caas-synthetics-configmap
+                  key: CLUSTER_NAME
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: caas-synthetics-configmap
+                  key: NODE_ENV
+          livenessProbe:
+            httpGet:
+              path: /health # endpoint Kubernetes hits to check if app is alive
+              port: http  # references the named port above (3000)
+            initialDelaySeconds: 10   # wait 10s after container starts before probing
+            periodSeconds: 15         # check every 15 seconds
+            timeoutSeconds: 3         # if no response within 3s, count as a failure
+            failureThreshold: 3       # restart the pod after 3 consecutive failures (3 × 15s = 45s)
+          readinessProbe:
+            httpGet:
+              path: /ready  # endpoint Kubernetes hits to check if app can serve traffic
+              port: http
+            initialDelaySeconds: 5    # readiness is checked sooner
+            periodSeconds: 10         # check every 10 seconds
+            timeoutSeconds: 2         # tighter timeout than liveness
+            failureThreshold: 2       # remove from Service endpoints after 2 failures (tmp removed)
+          resources: # ── Resource requests and limits ─────────────────────────────────
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m # Slowness
+              memory: 128Mi # OOMKilled
+          securityContext:
+            allowPrivilegeEscalation: false   # process cannot gain more privileges than it started with (e.g. via sudo or setuid)
+            readOnlyRootFilesystem: true      # container cannot write anywhere on disk, safe for our stateless API **************
+            capabilities:
+              drop:
+                - ALL                         # strip all Linux kernel capabilities

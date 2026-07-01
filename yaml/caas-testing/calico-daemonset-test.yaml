@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: windns-test
+  labels:
+    k8s-app: windns-test
+spec:
+  selector:
+    matchLabels:
+      name: windns-test
+  template:
+    metadata:
+      labels:
+        name: windns-test
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/os
+                operator: In
+                values:
+                - windows
+      containers:
+      - image: mcr.microsoft.com/windows/nanoserver:ltsc2022
+        imagePullPolicy: IfNotPresent
+        command: ["cmd"]
+        name: teststress
+        stdin: true
+        tty: true
